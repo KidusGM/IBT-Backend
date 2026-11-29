@@ -1,5 +1,6 @@
 
 using AddisEatsNew.Api.Middleware;
+using AddisEatsNew.Api.Services.FileServices;
 using AddisEatsNew.Api.Services.MenuItemServices;
 using AddisEatsNew.Api.Services.OrderServices;
 using AddisEatsNew.Api.Services.RestaurantServices;
@@ -14,6 +15,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IMenuItemServices, MenuItemServices>();
 builder.Services.AddScoped <IRestaurantService, RestaurantService>();
 builder.Services.AddScoped<IOrderServices, OrderServices>();
+builder.Services.AddScoped<IFileStorage, FileStorage>();
 
 
 //builder.Services.Configure<JwtBearerOptions>(

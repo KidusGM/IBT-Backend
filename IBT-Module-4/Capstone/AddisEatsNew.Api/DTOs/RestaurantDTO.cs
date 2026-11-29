@@ -6,8 +6,9 @@
         string Name,
         string Address,
         string Phone,
+         string RestaurantImage,
         bool IsActive
-        
-        );
+       
+       );
    
 }

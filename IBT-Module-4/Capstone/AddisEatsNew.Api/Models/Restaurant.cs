@@ -10,5 +10,6 @@
               public string Phone { get; set; }
              public bool IsActive { get; set; }
         public string OwnerAddress { get; set; }
+        public string RestaurantImage { get; set; }
     }
 }
