@@ -1,0 +1,6 @@
+﻿namespace AddisEatsNew.Api.EmailTemplate
+{
+    public class order_confirmed_en
+    {
+    }
+}
