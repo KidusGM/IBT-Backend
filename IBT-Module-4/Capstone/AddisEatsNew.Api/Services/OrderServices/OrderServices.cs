@@ -8,12 +8,16 @@ namespace AddisEatsNew.Api.Services.OrderServices;
     public class OrderServices : IOrderServices
 {
         private static readonly List<Order> _orders = new List<Order>();
+  
+ 
     private static int _nextId = 1;
 
     private readonly IRestaurantService _restaurantService;
-    public OrderServices(IRestaurantService restaurantService)
+    private readonly ILogger<OrderServices> _logger;
+    public OrderServices(IRestaurantService restaurantService, ILogger<OrderServices> logger)
     {
         _restaurantService = restaurantService;
+        _logger = logger;
     }
 
 
@@ -26,6 +30,13 @@ namespace AddisEatsNew.Api.Services.OrderServices;
 
         public Result<Order> CreateOrder(CreateOrderDTO createDTO)
         {
+        _logger.LogInformation(
+
+            "Placing order for restaurant {RestaurantId} in {DeliveryAddress}",
+            createDTO.RestaurantId,
+            createDTO.DeliveryAddress
+            );
+
         var restaurant = _restaurantService.GetById(createDTO.RestaurantId);
         if (restaurant is null)
         {
@@ -50,5 +61,14 @@ namespace AddisEatsNew.Api.Services.OrderServices;
            };
     _orders.Add(o);
         return Result<Order>.Ok(o);
-        }
+
+        _logger.LogInformation(
+
+           "Placed order for restaurant {RestaurantId} in {DeliveryAddress}",
+           createDTO.RestaurantId,
+           createDTO.DeliveryAddress
+           );
+
+
     }
+}
