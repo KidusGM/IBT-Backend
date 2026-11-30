@@ -1,0 +1,61 @@
+@host = https://localhost:7000
+
+### Register
+POST {{host}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "mobileNumber": "0911000110",
+  "password": "Customer@456",
+  "role": "Customer"
+}
+
+### Login - seeded customer
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "mobileNumber": "0911000101",
+  "password": "Customer@123"
+}
+
+### Protected orders - no token, should be 401
+GET {{host}}/api/v1/orders
+
+### Protected orders - replace token
+GET {{host}}/api/v1/orders
+Authorization: Bearer REPLACE_WITH_ACCESS_TOKEN
+
+### Create order - replace token
+POST {{host}}/api/v1/orders
+Authorization: Bearer REPLACE_WITH_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "totalEtb": 530
+}
+
+### Refresh - replace token
+POST {{host}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "REPLACE_WITH_REFRESH_TOKEN"
+}
+
+### Reuse old refresh token - should be 401 after successful rotation
+POST {{host}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "REPLACE_WITH_OLD_REFRESH_TOKEN"
+}
+
+### Logout - use the current refresh token
+POST {{host}}/api/v1/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "REPLACE_WITH_CURRENT_REFRESH_TOKEN"
+}
