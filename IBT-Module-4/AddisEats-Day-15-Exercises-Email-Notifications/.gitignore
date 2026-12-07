@@ -1,0 +1,6 @@
+# Local uploads are stored outside the project, but keep any local upload folder ignored.
+uploads/
+App_Data/uploads/
+
+# Generated email messages (never commit customer notifications)
+outbox/
