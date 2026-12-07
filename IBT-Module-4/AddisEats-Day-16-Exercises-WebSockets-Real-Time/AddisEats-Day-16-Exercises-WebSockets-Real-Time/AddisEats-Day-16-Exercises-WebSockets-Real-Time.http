@@ -1,0 +1,127 @@
+@baseUrl = https://localhost:7135
+
+### Public browse: no token required
+GET {{baseUrl}}/api/v1/restaurants
+
+### Public menu: no token required
+GET {{baseUrl}}/api/v1/restaurants/1/menu
+
+### Login customer A
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "mobileNumber": "0911000101",
+  "password": "Customer@123"
+}
+
+### Login restaurant
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "mobileNumber": "0911000102",
+  "password": "Restaurant@123"
+}
+
+### Login courier
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "mobileNumber": "0911000103",
+  "password": "Courier@123"
+}
+
+### Protected endpoint without token -> 401
+GET {{baseUrl}}/api/v1/orders
+
+### Customer creates an order
+@customerToken = PASTE_CUSTOMER_ACCESS_TOKEN
+POST {{baseUrl}}/api/v1/orders
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1
+}
+
+### Read one order as its customer -> 200
+GET {{baseUrl}}/api/v1/orders/1
+Authorization: Bearer {{customerToken}}
+
+### Read the same order as another customer -> 403
+@customerBToken = PASTE_SECOND_CUSTOMER_ACCESS_TOKEN
+GET {{baseUrl}}/api/v1/orders/1
+Authorization: Bearer {{customerBToken}}
+
+### Restaurant reads an order placed with restaurant 1 -> 200
+@restaurantToken = PASTE_RESTAURANT_ACCESS_TOKEN
+GET {{baseUrl}}/api/v1/orders/1
+Authorization: Bearer {{restaurantToken}}
+
+### Courier attempts menu creation -> 403
+@courierToken = PASTE_COURIER_ACCESS_TOKEN
+POST {{baseUrl}}/api/v1/restaurants/1/menu
+Authorization: Bearer {{courierToken}}
+Content-Type: application/json
+
+{
+  "name": "Test Tibs",
+  "priceEtb": 350
+}
+
+### Verified restaurant creates menu -> 201
+POST {{baseUrl}}/api/v1/restaurants/1/menu
+Authorization: Bearer {{restaurantToken}}
+Content-Type: application/json
+
+{
+  "name": "Test Tibs",
+  "priceEtb": 350
+}
+
+
+### Registration role injection should return 400 (unknown property)
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "mobileNumber": "0911000199",
+  "password": "Customer@999",
+  "role": "Restaurant"
+}
+
+### Order total/customerId injection should return 400 (unknown properties)
+POST {{baseUrl}}/api/v1/orders
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "totalEtb": 1,
+  "customerId": 2
+}
+
+
+### Login second customer (seeded for cross-customer Watch test)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "mobileNumber": "0911000104",
+  "password": "CustomerB@123"
+}
+
+### Restaurant changes status; authorized watchers receive SignalR event
+PATCH {{baseUrl}}/api/v1/orders/1/status
+Authorization: Bearer {{restaurantToken}}
+Content-Type: application/json
+
+{
+  "status": "Preparing"
+}
+
+### Customer B HTTP resource access must be forbidden (same ownership rule as hub)
+GET {{baseUrl}}/api/v1/orders/1
+Authorization: Bearer {{customerBToken}}
