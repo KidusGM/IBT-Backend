@@ -1,0 +1,33 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>1add0396-f88c-4f7c-b4b6-6c95440d388f</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Folder Include="BackgroundJobs\Jobs\" />
+    <Folder Include="Documentation\Swagger\" />
+    <Folder Include="FileStorage\Validators\" />
+    <Folder Include="FileStorage\Services\" />
+    <Folder Include="Logging\Configuration\" />
+    <Folder Include="Mappings\" />
+    <Folder Include="Concurrency\" />
+    <Folder Include="AI\" />
+    <Folder Include="Authorization\" />
+    <Folder Include="Middleware\" />
+    <Folder Include="Extensions\" />
+    <Folder Include="Notifications\" />
+    <Folder Include="Validators\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="5.1.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
+    <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.0.0" />
+  </ItemGroup>
+
+</Project>
