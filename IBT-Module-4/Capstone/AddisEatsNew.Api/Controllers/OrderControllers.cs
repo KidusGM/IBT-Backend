@@ -1,115 +1,43 @@
-﻿using AddisEatsNew.Api.DTOs;
+using System.Security.Claims;
+using AddisEatsNew.Api.DTOs;
 using AddisEatsNew.Api.Models;
 using AddisEatsNew.Api.Common;
-using Microsoft.AspNetCore.Mvc;
 using AddisEatsNew.Api.Services.OrderServices;
-using Microsoft.AspNetCore.Http.HttpResults;
-namespace AddisEatsNew.Api.Controllers
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using AddisEatsNew.Api.Authorization;
+using AddisEatsNew.Api.Services.MenuItemServices;
+namespace AddisEatsNew.Api.Controllers;
+[ApiController, Route("api/v1/orders"), Authorize, EnableRateLimiting("orders")]
+public class OrderControllers : ControllerBase
 {
-
-    [ApiController]
-    [Route("Api/[controller]")]
-    public class OrderControllers  : ControllerBase
+    private readonly IOrderServices _orders; private readonly IAuthorizationService _authorization; private readonly IMenuItemServices _menu;
+    public OrderControllers(IOrderServices orders, IAuthorizationService authorization, IMenuItemServices menu) { _orders=orders; _authorization=authorization; _menu=menu; }
+    [HttpGet("{id:int}")]
+    [ProducesResponseType(401),ProducesResponseType(403)]
+    public async Task<IActionResult> GetById(int id)
     {
-        private  IOrderServices _orderServices;
-
-        public OrderControllers(IOrderServices orderServices)
-        {
-            _orderServices = orderServices;
-        }
-
-        [HttpGet("{id}")]
-        public IActionResult GetById(int id)
-        {
-            var order = _orderServices.GetById(id);
-            if (order == null)
-            {
-                return NotFound();
-            }
-
-            return Ok(order);
-        }
-
-        /// <summary>
-        /// Places a new order for delivery
-        /// </summary>
-        /// 
-        /// <param name="request">
-        /// Contains the resturant, delivery area and order items.
-        /// </param>
-        /// 
-        ///  <response code ="201">
-        /// The order was successfully Placed.
-        /// </response>
-        /// 
-        /// <response code ="400">
-        /// The Submitted request contains invalid data,
-        /// </response>
-        /// 
-        ///  <response code ="404">
-        /// The requested resturant can't be found.
-        /// </response>
-        /// 
-        ///  <response code ="409">
-        /// The order conflicts with the currebt restaurant state.
-        /// </response>
-        /// 
-        /// <returns></returns>
-
-
-
-
-
-
-
-        [HttpPost()]
-
-        [ProducesResponseType(
-            typeof(Order),
-            StatusCodes.Status201Created
-            )]
-
-        [ProducesResponseType(
-            typeof(ValidationProblemDetails),
-            StatusCodes.Status400BadRequest
-            )]
-
-
-        [ProducesResponseType(
-            typeof(ProblemDetails),
-            StatusCodes.Status404NotFound
-            )]
-
-
-        [ProducesResponseType(
-            typeof(ProblemDetails),
-            StatusCodes.Status409Conflict
-            )]
-
-
-
-        public IActionResult CreateOrder([FromBody] CreateOrderDTO createDTO)
-        {
-
-            var result = _orderServices.CreateOrder(createDTO);
-            if (!result.IsSuccess)
-            {
-                return Problem(
-                    title: result.Error?.Message,
-                    statusCode: result.Error?.Status,
-                    detail: result.Error?.Code
-                    );
-            }
-            var order = result.Value;
-
-            return CreatedAtAction(
-                nameof(GetById),
-                new { id = order.Id },
-                order
-                );
-            //var order = _orderServices.CreateOrder(createDTO);
-           // return CreatedAtAction(nameof(GetById), new { id = order.Id }, order);
-           // return Ok(order);
-        }
+        var order=_orders.GetById(id); if(order is null) return NotFound();
+        var allowed=await _authorization.AuthorizeAsync(User,order,"OrderOwner");
+        return allowed.Succeeded ? Ok(order) : Forbid();
+    }
+    [HttpPost]
+    [ProducesResponseType(201),ProducesResponseType(400),ProducesResponseType(401)]
+    public IActionResult CreateOrder([FromBody] CreateOrderDTO dto)
+    {
+        var userId=User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+        if(!int.TryParse(userId,out var id)) return Unauthorized();
+        // Customer identity comes from the validated token, never from client-supplied identity fields.
+        var item=_menu.GetById(dto.MenuItemId);
+        if(item is null) return NotFound(new { error="MENU_ITEM_NOT_FOUND" });
+        var safe=dto with {
+            CustomerName=User.Identity?.Name ?? "Customer",
+            CustomerPhone=User.FindFirstValue("phone") ?? "",
+            TotalAmount=decimal.Round(item.Price*dto.Quantity*1.15m,2)
+        };
+        var result=_orders.CreateOrder(safe,id);
+        if(!result.IsSuccess) return Problem(title:result.Error?.Message,statusCode:result.Error?.Status,detail:result.Error?.Code);
+        return CreatedAtAction(nameof(GetById),new { id=result.Value!.Id },result.Value);
     }
 }

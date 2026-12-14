@@ -1,74 +1,21 @@
-﻿using AddisEatsNew.Api.Common;
-using AddisEatsNew.Api.DTOs;
-using AddisEatsNew.Api.Models;
-using AddisEatsNew.Api.Services.RestaurantServices;
+using System.Collections.Concurrent;
+using AddisEatsNew.Api.Common; using AddisEatsNew.Api.DTOs; using AddisEatsNew.Api.Models; using AddisEatsNew.Api.Services.RestaurantServices;
 namespace AddisEatsNew.Api.Services.OrderServices;
-
-
-    public class OrderServices : IOrderServices
+public class OrderServices : IOrderServices
 {
-        private static readonly List<Order> _orders = new List<Order>();
-  
- 
-    private static int _nextId = 1;
-
-    private readonly IRestaurantService _restaurantService;
-    private readonly ILogger<OrderServices> _logger;
-    public OrderServices(IRestaurantService restaurantService, ILogger<OrderServices> logger)
+    private static readonly ConcurrentDictionary<int,Order> Orders=new(); private static int _nextId;
+    private readonly IRestaurantService _restaurants; private readonly ILogger<OrderServices> _logger;
+    public OrderServices(IRestaurantService restaurants,ILogger<OrderServices> logger){_restaurants=restaurants;_logger=logger;}
+    public Order? GetById(int id)=>Orders.GetValueOrDefault(id);
+    public Result<Order> CreateOrder(CreateOrderDTO dto,int customerUserId)
     {
-        _restaurantService = restaurantService;
-        _logger = logger;
-    }
-
-
-
-        public Order? GetById(int id)
-        {
-            var order = _orders.Where(o => o.Id == id).FirstOrDefault();
-        return order;
-        }
-
-        public Result<Order> CreateOrder(CreateOrderDTO createDTO)
-        {
-        _logger.LogInformation(
-
-            "Placing order for restaurant {RestaurantId} in {DeliveryAddress}",
-            createDTO.RestaurantId,
-            createDTO.DeliveryAddress
-            );
-
-        var restaurant = _restaurantService.GetById(createDTO.RestaurantId);
-        if (restaurant is null)
-        {
-            return Result<Order>.Fail("RESTAURANT_NOT_FOUND", "The selected restaurant is not avaliable", 404);
-        }
-
-        if (!restaurant.IsActive)
-        {
-            return Result<Order>.Fail("RESTAURANT_NOT_ACRIVE", "The selected another", 409);
-        }
-        Order o = new Order
-           {
-               Id = _nextId++,
-               RestaurantId = createDTO.RestaurantId,
-               MenuItemId = createDTO.MenuItemId,
-               CustomerName = createDTO.CustomerName,
-               DeliveryAddress = createDTO.DeliveryAddress,
-               CustomerPhone = createDTO.CustomerPhone,
-               Quantity = createDTO.Quantity,
-               TotalAmount = createDTO.TotalAmount,
-
-           };
-    _orders.Add(o);
-        return Result<Order>.Ok(o);
-
-        _logger.LogInformation(
-
-           "Placed order for restaurant {RestaurantId} in {DeliveryAddress}",
-           createDTO.RestaurantId,
-           createDTO.DeliveryAddress
-           );
-
-
+        var restaurant=_restaurants.GetById(dto.RestaurantId);
+        if(restaurant is null) return Result<Order>.Fail("RESTAURANT_NOT_FOUND","The selected restaurant is unavailable.",404);
+        if(!restaurant.IsActive) return Result<Order>.Fail("RESTAURANT_NOT_ACTIVE","The selected restaurant is not active.",409);
+        var order=new Order { Id=Interlocked.Increment(ref _nextId),RestaurantId=dto.RestaurantId,MenuItemId=dto.MenuItemId,
+            CustomerName=dto.CustomerName,CustomerPhone=dto.CustomerPhone,DeliveryAddress=dto.DeliveryAddress,
+            Quantity=dto.Quantity,TotalAmount=dto.TotalAmount,CustomerUserId=customerUserId };
+        Orders[order.Id]=order; _logger.LogInformation("Order {OrderId} created for customer {CustomerId}",order.Id,customerUserId);
+        return Result<Order>.Ok(order);
     }
 }

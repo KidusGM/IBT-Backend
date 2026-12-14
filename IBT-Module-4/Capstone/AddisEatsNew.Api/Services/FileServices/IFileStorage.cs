@@ -1,8 +1,2 @@
-﻿//namespace AddisEatsNew.Api.Services.FileServices
-//{
-//    public class IFileStorage
-//    {
-//        Task SaveAsync(Stream content, string fileName, CancellationToken cancellationToken);
-//        Task<Stream?> OpenAsync(string fileName, CancellationToken cancellationToken);
-//    }
-//}
+namespace AddisEatsNew.Api.Services.FileServices;
+public interface IFileStorage { Task SaveAsync(Stream content,string storedName,CancellationToken cancellationToken); Task<Stream?> OpenAsync(string storedName,CancellationToken cancellationToken); Task DeleteAsync(string storedName,CancellationToken cancellationToken); }

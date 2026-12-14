@@ -1,6 +1,42 @@
-@AddisEatsNew.Api_HostAddress = http://localhost:5201
+@AddisEatsNew.Api_HostAddress = https://localhost:7001
+@phone = 0912345678
+@password = {{$processEnv TEST_PASSWORD}}
+@refreshToken = {{refreshToken}}
 
-GET {{AddisEatsNew.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Register (use a unique phone number)
+POST {{AddisEatsNew.Api_HostAddress}}/api/v1/auth/register
+Content-Type: application/json
 
-###
+{"fullName":"Test Customer","phone":"{{phone}}","password":"{{password}}"}
+
+### Login
+POST {{AddisEatsNew.Api_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{"phone":"{{phone}}","password":"{{password}}"}
+
+### Anonymous request to protected orders should return 401
+GET {{AddisEatsNew.Api_HostAddress}}/api/v1/orders/1
+
+### Authenticated order list/read (replace token from login response)
+GET {{AddisEatsNew.Api_HostAddress}}/api/v1/orders/1
+Authorization: Bearer {{accessToken}}
+
+### Create order
+POST {{AddisEatsNew.Api_HostAddress}}/api/v1/orders
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{"restaurantId":1,"menuItemId":1,"customerName":"ignored","deliveryAddress":"Bole","customerPhone":"ignored","quantity":1,"totalAmount":100}
+
+### Refresh
+POST {{AddisEatsNew.Api_HostAddress}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{"refreshToken":"{{refreshToken}}"}
+
+### Logout
+POST {{AddisEatsNew.Api_HostAddress}}/api/v1/auth/logout
+Content-Type: application/json
+
+{"refreshToken":"{{refreshToken}}"}

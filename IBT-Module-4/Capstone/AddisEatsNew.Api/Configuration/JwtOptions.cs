@@ -1,10 +1,9 @@
-﻿namespace AddisEatsNew.Api.Configuration
+namespace AddisEatsNew.Api.Configuration;
+public class JwtOptions
 {
-    public class JwtOptions
-    {
-        public string Issuer { get; set; } = string.Empty;
-        public string Audience { get; set; } = string.Empty;
-        public string SigningKey { get; set; } = string.Empty;
-        public int AccessTokenMinutes { get; set; } = 15;
-    }
+    public string Issuer { get; set; } = "";
+    public string Audience { get; set; } = "";
+    public string SigningKey { get; set; } = "";
+    public int AccessTokenMinutes { get; set; } = 15;
+    public int RefreshTokenDays { get; set; } = 14;
 }

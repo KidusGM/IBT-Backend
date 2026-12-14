@@ -1,11 +1,11 @@
-﻿namespace AddisEatsNew.Api.Models
+namespace AddisEatsNew.Api.Models;
+public class User
 {
-    public class User
-    {
-        public int Id { get; set; }
-        public string FullName { get; set; } = string.Empty;
-        public string Phone { get; set; } = string.Empty;
-        public string PasswordHash { get; set; } = string.Empty;
-        public string Roll { get; set; } = "Customer";
-    }
+    public int Id { get; set; }
+    public string FullName { get; set; } = "";
+    public string Phone { get; set; } = "";
+    public string PasswordHash { get; set; } = "";
+    public string Role { get; set; } = "Customer";
+    // Compatibility for older code referring to the original misspelling.
+    public string Roll { get => Role; set => Role = value; }
 }
