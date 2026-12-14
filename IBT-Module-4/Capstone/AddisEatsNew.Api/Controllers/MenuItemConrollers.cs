@@ -9,7 +9,7 @@ namespace AddisEatsNew.Api.Controllers;
 
 
 [ApiController]
-[Route("api/v1/[controller]")]
+[Route("api/v1/menu-items")]
 
     public class MenuItemConrollers : ControllerBase
     {

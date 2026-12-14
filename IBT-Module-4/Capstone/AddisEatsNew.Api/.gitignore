@@ -6,3 +6,5 @@ Uploads/
 *.user
 *.suo
 appsettings.*.local.json
+tests/node_modules/
+tests/.cache/

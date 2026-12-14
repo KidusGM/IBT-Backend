@@ -9,7 +9,7 @@ namespace AddisEatsNew.Api.Controllers
 {
 
     [ApiController]
-    [Route("api/v1/[controller]")]
+    [Route("api/v1/restaurants")]
     public class RestaurantControllers : ControllerBase
     {
         private readonly IRestaurantService _restaurantService;

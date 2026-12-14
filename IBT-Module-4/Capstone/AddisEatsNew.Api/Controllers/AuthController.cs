@@ -11,16 +11,17 @@ public sealed class AuthController : ControllerBase
     private readonly AuthService _auth;
     public AuthController(AuthService auth) => _auth=auth;
     public record RegisterRequest([Required, StringLength(100,MinimumLength=2)] string FullName,
+        [EmailAddress] string? Email,
         [Required,RegularExpression(@"^(09|07)\d{8}$")] string Phone,
         [Required,MinLength(10)] string Password);
     public record LoginRequest([Required] string Phone,[Required] string Password);
     public record RefreshRequest([Required] string RefreshToken);
     private object Response((AddisEatsNew.Api.Models.User user,string access,string refresh,DateTime expires) x) =>
-        new { accessToken=x.access, refreshToken=x.refresh, tokenType="Bearer", expiresAtUtc=x.expires, user=new { x.user.Id,x.user.FullName,x.user.Phone, role=x.user.Role } };
+        new { accessToken=x.access, refreshToken=x.refresh, tokenType="Bearer", expiresAtUtc=x.expires, user=new { x.user.Id,x.user.FullName,x.user.Phone, email=x.user.Email, role=x.user.Role } };
     [HttpPost("register")]
     public IActionResult Register(RegisterRequest request)
     {
-        var result=_auth.Register(request.FullName,request.Phone,request.Password);
+        var result=_auth.Register(request.FullName,request.Phone,request.Password,request.Email);
         return result is null ? Conflict(new { error="PHONE_ALREADY_REGISTERED" }) : StatusCode(201,Response(result.Value));
     }
     [HttpPost("login")]

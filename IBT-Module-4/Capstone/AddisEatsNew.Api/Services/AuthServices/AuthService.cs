@@ -16,10 +16,10 @@ public sealed class AuthService
     private readonly PasswordHasher<User> _hasher = new();
     public AuthService(AuthStore store, IOptions<JwtOptions> options) { _store=store; _options=options.Value; }
 
-    public (User user, string access, string refresh, DateTime expires)? Register(string name,string phone,string password)
+    public (User user, string access, string refresh, DateTime expires)? Register(string name,string phone,string password,string? email=null)
     {
         if (_store.Users.Values.Any(u => u.Phone == phone)) return null;
-        var user = new User { Id=_store.NextUserId(), FullName=name.Trim(), Phone=phone, Role="Customer" };
+        var user = new User { Id=_store.NextUserId(), FullName=name.Trim(), Phone=phone, Email=string.IsNullOrWhiteSpace(email)?null:email.Trim(), Role="Customer" };
         user.PasswordHash = _hasher.HashPassword(user,password);
         _store.Users[user.Id]=user;
         return Issue(user);
@@ -48,7 +48,7 @@ public sealed class AuthService
     {
         var now=DateTime.UtcNow; var expires=now.AddMinutes(_options.AccessTokenMinutes);
         var jti=Guid.NewGuid().ToString("N");
-        var claims=new[] {
+        var claims=new List<Claim> {
             new Claim(JwtRegisteredClaimNames.Sub,user.Id.ToString()),
             new Claim(JwtRegisteredClaimNames.Jti,jti),
             new Claim(JwtRegisteredClaimNames.Name,user.FullName),
@@ -58,6 +58,7 @@ public sealed class AuthService
             new Claim("role",user.Role),
             new Claim("phone",user.Phone)
         };
+        if (!string.IsNullOrWhiteSpace(user.Email)) claims.Add(new Claim("email", user.Email));
         var key=new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));
         var creds=new SigningCredentials(key,SecurityAlgorithms.HmacSha256);
         var jwt=new JwtSecurityToken(_options.Issuer,_options.Audience,claims,now,expires,creds);

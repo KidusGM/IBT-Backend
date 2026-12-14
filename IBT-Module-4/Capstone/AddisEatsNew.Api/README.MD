@@ -148,3 +148,56 @@ No live model calls have been run in this environment. The following are the exp
 | `AI_PROVIDER_ERROR` | 502 | Provider call failed |
 | `AI_OUTPUT_INVALID` | 502 | Provider output could not be safely validated |
 | `COMPLAINT_INVALID` | 400 | Complaint text is invalid |
+
+## Week 14 — bounded background jobs and scheduled work
+
+### Job map
+
+| Producer / schedule | Bounded queue job | Worker action | Scope |
+|---|---|---|---|
+| `POST /api/v1/orders` (when the customer registered an email address) | Email confirmation | `INotificationChannel` writes a development `.eml` (replaceable with SMTP/provider adapter) | One new scope for the job |
+| `POST /api/v1/orders` | SMS confirmation | `FileSmsChannel` writes a development `.sms` (replaceable with an SMS gateway adapter) | One new scope for the job |
+| Daily at **21:00 Africa/Addis_Ababa** | `DailyDigest` | `DailyDigestService` aggregates order counts and sends the digest to `Jobs:DailyDigestEmail` | One new scope for the job |
+| Daily at 02:00 Africa/Addis_Ababa | `OrphanFileSweep` | `OrphanFileSweeper` removes unretained uploads older than seven days that are not referenced by orders | One new scope for the job |
+
+`NotificationQueue` is a singleton backed by a bounded `Channel<NotificationJob>` (capacity 250). The complaint classifier also uses its own bounded `Channel<ComplaintClassificationJob>` (capacity 200); neither queue stores request cancellation tokens. Producers use a non-blocking `TryWrite`; when full, the API logs the dropped notification instead of waiting for delivery on the request path. Jobs contain immutable data only; they never capture `HttpContext`, a request-scoped service, or a request cancellation token. Email and SMS delivery run in `NotificationWorker`, which creates and disposes one DI scope per dequeued job, resolves scoped adapters inside that scope, and retries failures with cancellable exponential delays. The scheduler only enqueues data jobs. Its delay observes the host stopping token, so shutdown does not wait for the next scheduled time.
+
+The development adapters write to `App_Data/EmailOutbox` and `App_Data/SmsOutbox`; they do not send real email or SMS. Add a provider-backed implementation of `INotificationChannel` / `FileSmsChannel` and configure its credentials through user-secrets or the deployment secret store. Add an operator-owned recipient with `dotnet user-secrets set "Jobs:DailyDigestEmail" "ops@example.com"`. The daily digest is still generated and logged when no recipient is configured. Uploaded menu photos and delivery confirmations are marked retained; the sweeper only removes unretained files older than the retention threshold.
+
+### Email request-time measurement record
+
+| Measurement | Result | Evidence / status |
+|---|---:|---|
+| Before queueing (synchronous delivery baseline) | Not measured | The supplied source snapshot did not invoke an email provider from the order request, and no runnable baseline/provider was available. A fabricated baseline would be misleading. |
+| After queueing | Not measured | The order handler now performs a bounded in-memory `TryWrite` only; delivery happens in the hosted worker. A real HTTP timing run requires the .NET runtime and a running API. |
+
+Use the `RequestTimingMiddleware` log line (`POST /api/v1/orders -> 201 in Nms`) to record at least 30 comparable requests before and after connecting a real email adapter. Record median and p95 values in this table; keep the same machine, payload, concurrency, and provider conditions. The after measurement must be taken with the queue worker enabled. Do not compare a file-outbox run with a real SMTP baseline and call it an apples-to-apples provider comparison.
+
+## Week 14 — API regression suite
+
+The committed Postman collection is organized into numbered folders under `tests/collections/`. The `01 Setup` folder registers two fresh customers and captures both bearer tokens. The order tests create an order for customer A and assert that customer B receives **403** for the same order. List tests use JSON schemas with `additionalProperties: false` at the list object and item levels. Every request has an explicit status assertion. The collection also covers auth lifecycle outcomes, invalid order data, missing resources, and complaint create/read.
+
+### Run twice and create the HTML report
+
+1. Configure `JWT_SIGNING_KEY` (at least 32 bytes) through your local secret store and start the API with `dotnet run`.
+2. Set `baseUrl` in `tests/environments/local.template.postman_environment.json` if your local URL differs from `http://localhost:5201`.
+3. Run:
+
+```bash
+cd tests
+npm install
+npm run test:api
+```
+
+The script runs Newman twice consecutively from the untouched environment template. Both runs must exit zero; the second run writes the real HTML report to `docs/api-tests.html`. Newman exits non-zero if an assertion or request fails. No password is stored in the collection or environment template; setup generates a fresh password and unique phone numbers for each run. The API host appears only in the environment template, never in request definitions.
+
+For a single manual run, the equivalent Newman command is:
+
+```bash
+newman run tests/collections/addiseats-api.postman_collection.json \
+  --environment tests/environments/local.template.postman_environment.json \
+  --reporters cli,htmlextra \
+  --reporter-htmlextra-export docs/api-tests.html
+```
+
+`docs/api-tests.html` currently identifies itself as **NOT RUN**. This packaging environment did not include the .NET SDK, a running API, or Newman, so a genuine passing report could not be produced here. Run the command above to replace the placeholder with the actual Newman HTML report; do not submit the placeholder as evidence of a pass.

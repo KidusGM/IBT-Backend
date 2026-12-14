@@ -1,4 +1,4 @@
-﻿using AddisEatsNew.Api.DTOs;
+using AddisEatsNew.Api.DTOs;
 using AddisEatsNew.Api.Models;
 
 namespace AddisEatsNew.Api.Mappers
@@ -12,6 +12,7 @@ namespace AddisEatsNew.Api.Mappers
                 restaurant.Name,
                 restaurant.Address,
                 restaurant.Phone,
+                restaurant.RestaurantImage ?? string.Empty,
                 restaurant.IsActive
 
                 );

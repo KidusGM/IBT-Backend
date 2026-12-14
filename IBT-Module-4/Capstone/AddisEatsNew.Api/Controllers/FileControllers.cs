@@ -17,6 +17,7 @@ public sealed class FileControllers : ControllerBase
         var error=Validate(file,5*1024*1024);if(error is not null)return BadRequest(new{error});
         var name=Guid.NewGuid().ToString("N")+Path.GetExtension(file.FileName).ToLowerInvariant();
         await using var stream=file.OpenReadStream();await _storage.SaveAsync(stream,name,ct);
+        await _storage.MarkRetainedAsync(name,ct);
         return Created($"/api/v1/files/menu-photo/{name}",new{storedName=name,displayName=Path.GetFileName(file.FileName)});
     }
     [HttpGet("menu-photo/{name}")]
@@ -37,6 +38,7 @@ public sealed class FileControllers : ControllerBase
         var error=Validate(file,5*1024*1024);if(error is not null)return BadRequest(new{error});
         var name=Guid.NewGuid().ToString("N")+Path.GetExtension(file.FileName).ToLowerInvariant();
         await using var stream=file.OpenReadStream();await _storage.SaveAsync(stream,name,ct);
+        await _storage.MarkRetainedAsync(name,ct);
         if(order.DeliveryConfirmationFile is not null)await _storage.DeleteAsync(order.DeliveryConfirmationFile,ct);
         order.DeliveryConfirmationFile=name;return Created($"/api/v1/files/orders/{orderId}/confirmation",new{storedName=name});
     }

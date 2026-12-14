@@ -13,6 +13,7 @@ public class OrderServices : IOrderServices
     private readonly ILogger<OrderServices> _logger;
     public OrderServices(IRestaurantService restaurants,ILogger<OrderServices> logger){_restaurants=restaurants;_logger=logger;}
     public Order? GetById(int id)=>Orders.GetValueOrDefault(id);
+    public IReadOnlyList<Order> GetAll()=>Orders.Values.ToList();
     public Result<Order> CreateOrder(CreateOrderDTO dto,int customerUserId)
     {
         var restaurant=_restaurants.GetById(dto.RestaurantId);
