@@ -20,3 +20,11 @@ Authentication, token validation, endpoint authorization, order ownership, CORS,
 
 ## Known gaps requiring production hardening
 The starter project has no database/EF Core context. User, refresh-token and order state currently uses in-memory stores; refresh revocation is not durable across restarts. The development email channel writes `.eml` files and the dead-letter record is file-backed, not a database table. Notification preferences, SMTP/provider integration, durable outbox processing, restaurant resource ownership persistence, and automated integration tests must be added when the production persistence/provider choices are established. Do not treat this starter implementation as production-ready.
+
+
+## Realtime hub security
+- Hub payloads are restricted to a status-change DTO; access tokens, full order entities and customer personal data are never broadcast.
+- Every order-group join is authorized against the order resource using the same `OrderOwner` handler as HTTP access; unauthorized joins are refused with `HubException`.
+
+## AI complaint classification security
+- Complaint text is redacted before provider transmission; prompts and raw complaint content are never logged, and provider output is allow-listed/validated before storage.

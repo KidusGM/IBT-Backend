@@ -40,3 +40,15 @@ POST {{AddisEatsNew.Api_HostAddress}}/api/v1/auth/logout
 Content-Type: application/json
 
 {"refreshToken":"{{refreshToken}}"}
+
+
+### Create complaint (classification is asynchronous)
+POST {{AddisEatsNew.Api_HostAddress}}/api/v1/complaints
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{"text":"The food arrived cold and the packaging was damaged."}
+
+### Read complaint classification status
+GET {{AddisEatsNew.Api_HostAddress}}/api/v1/complaints/{{complaintId}}
+Authorization: Bearer {{accessToken}}
