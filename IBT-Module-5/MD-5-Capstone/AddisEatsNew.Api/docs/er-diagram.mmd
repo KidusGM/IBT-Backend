@@ -1,0 +1,11 @@
+erDiagram
+    USERS ||--o{ RESTAURANTS : owns
+    USERS ||--o| CUSTOMERS : has_customer_profile
+    CUSTOMERS o|--o{ ORDERS : places
+    RESTAURANTS ||--o{ MENU_ITEMS : offers
+    MENU_CATEGORIES ||--o{ MENU_ITEMS : classifies
+    RESTAURANTS ||--o{ ORDERS : receives
+    ORDERS ||--|{ ORDER_ITEMS : contains
+    MENU_ITEMS ||--o{ ORDER_ITEMS : selected_as
+    ORDERS ||--o| PAYMENTS : has
+    ORDERS ||--o{ ORDER_SPECIAL_INSTRUCTIONS : records

@@ -1,5 +1,7 @@
 ## API Standard
 
+See [docs/schema-design.md](docs/schema-design.md) for the PostgreSQL relational design, 3NF relations, delete rules, CHECK constraints, and crow's-foot ER diagram.
+
 See [docs/api-standard.md](docs/api-standard.md) for canonical data formats, the create-order JSON Schema, validation errors, and request fixtures.
 
 ## API Route Table
