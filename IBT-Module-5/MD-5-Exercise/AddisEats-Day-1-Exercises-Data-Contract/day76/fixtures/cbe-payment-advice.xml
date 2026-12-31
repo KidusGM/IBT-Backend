@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Illustrative fixture only; the Part 3 source XML was not in the uploaded archive. -->
+<PaymentAdvice currency="ETB">
+  <Reference>CBE-20261231-0098</Reference>
+  <ValueDate>2026-12-31</ValueDate>
+  <Amount>1255.00</Amount>
+  <Payer>Sample Customer</Payer>
+  <Payee>Addis Eats</Payee>
+</PaymentAdvice>

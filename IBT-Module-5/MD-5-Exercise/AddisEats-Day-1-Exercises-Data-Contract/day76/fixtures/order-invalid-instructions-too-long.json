@@ -1,0 +1,12 @@
+{
+  "customerId": 42,
+  "restaurantId": 7,
+  "totalSantim": 125500,
+  "placedAt": "2026-12-31T15:00:00Z",
+  "status": "Pending",
+  "deliveryWindow": {
+    "startsAt": "2026-12-31T16:00:00Z",
+    "endsAt": "2026-12-31T17:00:00Z"
+  },
+  "instructions": "Please call when you arrive. Please call when you arrive. Please call when you arrive. Please call when you arrive. Please call when you arrive. Please call when you arrive. Please call when you arrive. Please call when you arrive. Please call when you arrive. Please call when you arrive. "
+}
