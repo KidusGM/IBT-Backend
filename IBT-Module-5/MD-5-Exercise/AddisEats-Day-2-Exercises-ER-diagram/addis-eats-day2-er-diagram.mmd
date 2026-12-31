@@ -1,0 +1,80 @@
+erDiagram
+    CUSTOMERS ||--o{ ORDERS : "places"
+    RESTAURANTS ||--o{ ORDERS : "receives"
+    RESTAURANTS ||--o{ MENU_ITEMS : "lists"
+    ORDERS ||--|{ ORDER_ITEMS : "contains"
+    MENU_ITEMS ||--o{ ORDER_ITEMS : "referenced by"
+    ORDERS ||--o{ PAYMENTS : "has"
+    COURIERS ||--o{ ORDER_COURIER_ASSIGNMENTS : "receives"
+    ORDERS ||--o{ ORDER_COURIER_ASSIGNMENTS : "has assignment history"
+    RESTAURANTS ||--o{ RESTAURANT_PROMOTIONS : "participates"
+    PROMOTIONS ||--o{ RESTAURANT_PROMOTIONS : "runs at"
+
+    CUSTOMERS {
+        bigint customer_id PK
+        text full_name
+        text mobile_number UK
+        text email UK
+    }
+    RESTAURANTS {
+        bigint restaurant_id PK
+        text restaurant_name
+        text registration_number UK
+    }
+    MENU_ITEMS {
+        bigint menu_item_id PK
+        bigint restaurant_id FK
+        text item_name
+        bigint price_santim
+        boolean is_available
+    }
+    ORDERS {
+        bigint order_id PK
+        bigint customer_id FK
+        bigint restaurant_id FK
+        bigint total_santim
+        timestamptz placed_at
+        text status
+    }
+    ORDER_ITEMS {
+        bigint order_item_id PK
+        bigint order_id FK
+        bigint menu_item_id FK
+        integer line_number
+        integer quantity
+        bigint unit_price_santim
+    }
+    PAYMENTS {
+        bigint payment_id PK
+        bigint order_id FK
+        text provider
+        text provider_reference
+        bigint amount_santim
+        text payment_status
+    }
+    COURIERS {
+        bigint courier_id PK
+        text courier_name
+        text courier_phone UK
+    }
+    ORDER_COURIER_ASSIGNMENTS {
+        bigint assignment_id PK
+        bigint order_id FK
+        bigint courier_id FK
+        timestamptz assigned_at
+        timestamptz unassigned_at
+        text assignment_status
+    }
+    PROMOTIONS {
+        bigint promotion_id PK
+        text promotion_code UK
+        text title
+        timestamptz starts_at
+        timestamptz ends_at
+    }
+    RESTAURANT_PROMOTIONS {
+        bigint restaurant_id PK, FK
+        bigint promotion_id PK, FK
+        numeric restaurant_discount_percent
+        boolean is_active
+    }
