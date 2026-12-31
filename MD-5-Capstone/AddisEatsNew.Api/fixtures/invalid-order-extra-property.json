@@ -1,0 +1,11 @@
+{
+  "restaurantId": 1,
+  "menuItemId": 1,
+  "customerName": "Abebe Kebede",
+  "deliveryAddress": "Bole, near Friendship Square, Addis Ababa",
+  "customerPhone": "0912345678",
+  "quantity": 2,
+  "totalAmountSantim": 2415,
+  "paymentMethod": "TELEBIRR",
+  "discountPercent": 10
+}
