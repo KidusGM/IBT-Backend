@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<menuItem>
+  <id>12</id>
+  <name>Doro Wat with Injera</name>
+  <category>Traditional</category>
+  <priceSantim>25000</priceSantim>
+  <priceWithVATSantim>28750</priceWithVATSantim>
+  <currency>ETB</currency>
+</menuItem>

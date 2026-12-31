@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://addiseats.example/schemas/order.schema.json",
+  "title": "Addis Eats Create Order Request",
+  "description": "Canonical request body accepted by POST /api/v1/orders.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "restaurantId",
+    "menuItemId",
+    "customerName",
+    "deliveryAddress",
+    "customerPhone",
+    "quantity",
+    "totalAmountSantim",
+    "paymentMethod"
+  ],
+  "properties": {
+    "restaurantId": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Positive Addis Eats restaurant identifier."
+    },
+    "menuItemId": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Positive menu item identifier belonging to the selected restaurant."
+    },
+    "customerName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "deliveryAddress": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 120
+    },
+    "customerPhone": {
+      "type": "string",
+      "pattern": "^(09|07)[0-9]{8}$",
+      "description": "Ethiopian mobile number in local 10-digit format, without spaces or country prefix."
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "totalAmountSantim": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000000,
+      "description": "Total order amount in ETB santim (100 santim = 1 ETB). Never a decimal."
+    },
+    "paymentMethod": {
+      "type": "string",
+      "enum": ["CASH", "TELEBIRR", "CARD"]
+    },
+    "specialInstructions": {
+      "type": "array",
+      "maxItems": 5,
+      "items": { "type": "string" },
+      "default": [],
+      "description": "Optional delivery or preparation notes."
+    }
+  }
+}
